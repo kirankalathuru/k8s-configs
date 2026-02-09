@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: load-generator-config
+  namespace: default
+  labels:
+    app: system-load-generator
+data:
+  const_cpuload_config.yaml: |
+    cpuLoad: 0.6
+    duration: 300000
+  cpuload_config.yaml: |
+    stepSize: 0.2
+    duration: 3000
+    isAlt: false
+    segments: 2
+  loadaverage_config.yaml: |
+    startLoadAverage: 0.25
+    stepSize: 0.2
+  cpuload_memorypressure_config.yaml: |
+    minCpuLoadPercentage: 0.2
+    maxCpuLoadPercentage: 0.6
+    ramUsageBytes: 2048

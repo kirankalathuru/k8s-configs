@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: system-load-generator
+  namespace: default
+  labels:
+    app: system-load-generator
+    version: v1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: system-load-generator
+  template:
+    metadata:
+      labels:
+        app: system-load-generator
+    spec:
+      containers:
+      - name: load-generator
+        image: pkaushi1/system-load-generator:v2
+        imagePullPolicy: IfNotPresent
+        args:
+          - "--load-type=const_cpuload"
+        ports:
+        - name: metrics
+          containerPort: 8080
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 500m
+            memory: 256Mi
+          limits:
+            cpu: 1000m
+            memory: 512Mi
+        livenessProbe:
+          exec:
+            command:
+            - /bin/sh
+            - -c
+            - ps aux | grep -i "loadgenerator" | grep -v grep
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          exec:
+            command:
+            - /bin/sh
+            - -c
+            - ps aux | grep -i "loadgenerator" | grep -v grep
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 2
+        volumeMounts:
+        - name: config
+          mountPath: /configs
+          readOnly: true
+      volumes:
+      - name: config
+        configMap:
+          name: load-generator-config
+      securityContext:
+        runAsNonRoot: false
+      restartPolicy: Always
